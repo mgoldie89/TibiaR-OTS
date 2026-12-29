@@ -22,14 +22,17 @@ This roadmap keeps the project in small stages and delays gameplay implementatio
 - **Done:** compile both pinned projects in Windows Release mode with Visual Studio 2026, MSVC v145, CMake 4.3.1 and Ninja 1.13.2.
 - **Not run:** Debug builds, upstream test suites, database startup, client/server launch and 15.25 login/movement verification.
 
-## Stage 3 — Local Windows 15.25 baseline (in progress)
+## Stage 3 — Local Windows 15.25 baseline (partially verified)
 
 1. **Done:** build Canary and OTClient without changing their source.
-2. Set up a local database and only legally usable client data.
-3. Launch a local server and client and verify login, character entry and basic movement.
-4. Record exact tool versions, commands, outputs and blockers.
+2. **Done:** set up a separate MariaDB 11.4.14 development database and dedicated account. Canary applied its migrations.
+3. **Done:** start Canary with the upstream data pack and map; verify the world loads and the server remains online.
+4. **Done:** bind Canary listeners to `127.0.0.1` and verify local TCP access.
+5. **Blocked:** OTClient launches, but 15.25 client data is absent and its login code stops before sending a login request.
+6. **Not verified:** login, character entry and movement. Do these only after lawful matching client data is available.
+7. **Done:** document commands, logs, results and limitations in the Stage 3 guides.
 
-**Exit check:** another beginner can follow the guide and reproduce the build and local connection.
+**Exit check:** server/database/world setup is repeatable. Full client/server play remains blocked until client data with appropriate usage rights is available.
 
 ## Stage 4 — Evidence-backed 15.40 gap study
 
@@ -54,5 +57,5 @@ Ronin, USDC, marketplace settlement and NFTs are explicitly out of scope for ini
 
 ## Recommended next stage
 
-Continue Stage 3 by setting up the local database and legally usable client data, then launch the pinned 15.25 client and server and verify a basic connection. Both projects now compile, but no runtime connection or 15.40 compatibility has been established.
+Continue Stage 3 by establishing lawful access to client data compatible with the pinned 15.25 baseline. Then verify login, character entry and movement against the already-running local server. The server/database/world tests passed; an OTClient network login and any 15.40 compatibility remain unverified.
 
