@@ -51,7 +51,7 @@ Pinned upstream sources and documentation:
 1. **Evidence:** exact 15.40 protocol and data requirements are not established by the public sources reviewed.
 2. **Legal assets and test fixtures:** visual and item compatibility may depend on versioned client data. We need a clearly lawful source and cannot bundle proprietary CipSoft assets.
 3. **Cross-project coordination:** if evidence shows a wire-format difference, both OTClient serialization/parsing and Canary profile/serialization logic need matching changes.
-4. **Build baseline:** this environment currently lacks the Windows toolchain, so neither pinned project has been compiled here.
+4. **Build baseline:** both pinned projects compile in Windows Release mode with the verified Visual Studio 2026/MSVC v145, CMake and Ninja toolchain. A database-backed runtime and client/server connection have not yet been tested.
 
 ## How to close the unknowns
 
@@ -61,5 +61,5 @@ Use a traceable evidence record for each proposed difference: source URL or auth
 
 **Likely:** Canary and OTClient remain realistic foundations for a staged Open Tibia project. The source is modular and explicitly version-aware, and both document a common 15.25 baseline.
 
-**Verified:** neither pinned project documents 15.40 support. A rewrite is not justified by the evidence currently available. First reproduce the 15.25 build and connection; then compare authorized 15.40 requirements and estimate the changes. Reassess the foundation only if the evidence shows a major unsupported architectural requirement.
+**Verified:** neither pinned project documents 15.40 support. A rewrite is not justified by the evidence currently available. The pinned Windows Release builds now pass; next verify the 15.25 client/server runtime connection, then compare authorized 15.40 requirements and estimate the changes. Reassess the foundation only if the evidence shows a major unsupported architectural requirement.
 

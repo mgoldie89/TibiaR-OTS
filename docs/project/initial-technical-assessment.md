@@ -43,7 +43,7 @@ The foundation branch is preserved and `main` remains unchanged. Stage 2 source 
 - The README says the repository contains the server core, datapacks, Lua scripts, database schema, build presets, tests, and development tooling.
 - License file is GNU GPL version 2. The full upstream license must be retained and reviewed before distributing a derivative.
 - Latest release metadata observed in the API response was v3.6.1; release assets are platform-specific. A release tag is not a substitute for selecting and recording a source commit.
-- Canary is therefore a reasonable server foundation to evaluate for a 15.25 baseline, but this review does not verify a successful local build or runtime connection.
+- Canary is therefore a reasonable server foundation to evaluate for a 15.25 baseline. Both pinned projects compiled in Windows Release mode; a runtime connection has not yet been verified.
 
 ### OTClient Redemption
 
@@ -100,8 +100,8 @@ TibiaR-OTS/
 Project-owned game code and data should be added in clearly named folders only after the compatibility and architecture review. Do not place licensed upstream source into ordinary project folders or add proprietary Tibia client assets.
 ## Beginner-friendly development roadmap
 
-The initial roadmap below has been superseded by the source-based and build-aware [technical roadmap](../TECHNICAL_ROADMAP.md). That document records completed investigation tasks, the unavailable build tools, and the next recommended stage. The current compatibility evidence and unknowns are in [COMPATIBILITY_GAP.md](../COMPATIBILITY_GAP.md).
+The initial roadmap below has been superseded by the source-based and build-aware [technical roadmap](../TECHNICAL_ROADMAP.md). That document records the successful Windows Release builds and the next recommended stage. The current compatibility evidence and unknowns are in [COMPATIBILITY_GAP.md](../COMPATIBILITY_GAP.md).
 ## Current status after Stage 2 investigation
 
-The `codex/project-foundation` branch contains the assessment, beginner setup guidance, pinned submodules, source architecture review, compatibility gap, Windows build guide, technical roadmap, and root agent instructions. Both submodules were fetched recursively and their checked-out commit IDs matched the pins. `origin/main` remains at the original initial commit. No core gameplay code was added. Neither project could be compiled in this environment because required Windows build tools are absent; see [BUILD_GUIDE.md](../BUILD_GUIDE.md).
+The `codex/project-foundation` branch contains the assessment, beginner setup guidance, pinned submodules, source architecture review, compatibility gap, Windows build guide, technical roadmap, and root agent instructions. Both submodules were fetched recursively and their checked-out commit IDs matched the pins. `origin/main` remains at the original initial commit. No core gameplay code was added. Both projects compiled in Windows Release mode; no database-backed runtime or 15.25 connection test was run. See [BUILD_GUIDE.md](../BUILD_GUIDE.md).
 

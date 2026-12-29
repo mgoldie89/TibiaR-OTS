@@ -2,13 +2,12 @@
 
 ## Current verification result
 
-**Neither project completed compilation.** Visual Studio Community 2026 is installed. In the default Codex shell its tools were not on `PATH`; after activating Visual Studio’s x64 Developer shell, the available tools were MSVC 19.52 (v145), CMake 4.3.1 and Ninja 1.13.2. `mise` is still unavailable, but it is not required to expose the Visual Studio compiler.
+**Both pinned projects compiled successfully in Release mode on Windows.** The verified toolchain was Visual Studio Community 2026, MSVC 19.52 (v145), CMake 4.3.1 and Ninja 1.13.2. Canary produced `canary.exe` and `world-tool.exe`; OTClient produced `otclient.exe`. `mise` was not needed for these builds.
 
-The pinned vcpkg Git repository was fetched at the baseline recorded by both projects. Canary’s bootstrap script could not download its vcpkg executable: Windows reported that no client-certificate credentials were available. I used Visual Studio’s bundled vcpkg executable as a local build-only fallback. CMake configuration then reached dependency installation for both projects, but vcpkg could not download the Abseil source archive: its HTTPS request failed with an SSL connection error. Configuration stopped before either project’s source was compiled. This is a dependency-download/environment blocker, not evidence of a C++ source-code failure.
+The first attempts exposed two environment issues and then worked around them without changing upstream source: dependency downloads needed network access in the build process, and OTClient’s ANGLE dependency hit Windows’ path-length limit when Python packages were installed. Retrying with network access and putting OTClient’s build/download folders in shorter paths resolved both. Canary’s build used the pinned vcpkg checkout with the Visual Studio-bundled vcpkg executable as a local fallback because Canary’s bootstrap download could not obtain its executable. No tracked upstream files were changed.
 
-A long Windows path also caused an earlier vcpkg checkout failure; using a temporary short drive mapping got past that issue. No tracked upstream files were changed. Build outputs and the local vcpkg tool are ignored by the upstream checkout.
+The recursive submodule fetch passed. Both working copies remain at their pinned commits. Build outputs and dependency caches are local build artifacts and are not part of the project changes.
 
-The submodule fetch itself passed: both working copies are present and at their pinned commits.
 Pinned build references: [Canary Windows preset](https://github.com/opentibiabr/canary/blob/d99693e981e623be80d7c09e14316f11aec02e33/CMakePresets.json), [Canary tool pins](https://github.com/opentibiabr/canary/blob/d99693e981e623be80d7c09e14316f11aec02e33/.mise.toml), [OTClient Windows preset](https://github.com/opentibiabr/otclient/blob/bce8cd213cf2e309137f3be5d4431a562626971c/CMakePresets.json), and [OTClient Windows CI](https://github.com/opentibiabr/otclient/blob/bce8cd213cf2e309137f3be5d4431a562626971c/.github/workflows/reusable-build-windows.yml).
 
 ## What is required
@@ -52,16 +51,26 @@ Enter-VsDevShell -VsInstallPath $vsPath -SkipAutomaticLocation -DevCmdArguments 
 Get-Command cl, cmake, ninja
 ```
 
-Canary’s `mise` setup pins CMake 4.3.4 and Ninja 1.13.2. The Visual Studio installation available during this check supplied CMake 4.3.1 and Ninja 1.13.2; this satisfies the preset’s declared CMake minimum, but the pinned `mise` version could not be verified here. From the Canary submodule:
+Canary’s `mise` setup pins CMake 4.3.4 and Ninja 1.13.2. The verified Visual Studio installation supplied CMake 4.3.1 and Ninja 1.13.2; CMake 4.3.1 satisfies the preset’s declared minimum. These commands were used for the successful build, with `T:` as a temporary short drive mapped to the Canary submodule:
 
 ```powershell
-Set-Location upstream\canary
-mise install
-mise run configure windows-release
-mise run build windows-release
+$vsPath = 'C:\Program Files\Microsoft Visual Studio\18\Community'
+Import-Module "$vsPath\Common7\Tools\Microsoft.VisualStudio.DevShell.dll"
+Enter-VsDevShell -VsInstallPath $vsPath -SkipAutomaticLocation -DevCmdArguments '-arch=x64'
+$canary = (Resolve-Path .\upstream\canary).Path
+$env:VCPKG_ROOT = Join-Path $canary '.tools\vcpkg'
+$env:VCPKG_FORCE_SYSTEM_BINARIES = '1'
+# Make sure 7-Zip is installed and its folder is on PATH.
+subst T: $canary
+try {
+    cmake -S T:\ -B T:\b\canary -G Ninja -DCMAKE_BUILD_TYPE=Release
+    if ($LASTEXITCODE -eq 0) { cmake --build T:\b\canary --parallel }
+} finally {
+    subst T: /D
+}
 ```
 
-The pinned `.mise.toml` supplies CMake, Ninja and Python and the configure task bootstraps the pinned vcpkg. The upstream also defines a `windows-debug` preset with tests enabled; after a successful debug build, run:
+The short drive mapping keeps generated paths short. The actual verification used the vcpkg executable bundled with Visual Studio because Canary’s bootstrap script could not download one in this environment. The upstream also defines a `windows-debug` preset with tests enabled; that separate test build was not run. After a successful debug build, run:
 
 ```powershell
 mise run test windows-debug
@@ -71,24 +80,22 @@ Use Canary’s `config.lua.dist` as the starting configuration. Set up a local d
 
 ## 3. Build OTClient
 
-Install the same Visual Studio C++ workload/toolset. In an x64 Developer PowerShell, install Microsoft vcpkg at the exact baseline pinned by the project manifest and set its environment variable:
+Install the same Visual Studio C++ workload/toolset. OTClient’s preset uses vcpkg manifest mode. The successful build used the vcpkg checkout pinned by Canary and stored build/download data in shorter folders to avoid Windows’ path limit:
 
 ```powershell
-git clone https://github.com/microsoft/vcpkg.git C:\tools\vcpkg
-git -C C:\tools\vcpkg checkout 9eec002df1cd109f8f104cd966a763daf9751489
-& C:\tools\vcpkg\bootstrap-vcpkg.bat
-$env:VCPKG_ROOT = 'C:\tools\vcpkg'
+$vsPath = 'C:\Program Files\Microsoft Visual Studio\18\Community'
+Import-Module "$vsPath\Common7\Tools\Microsoft.VisualStudio.DevShell.dll"
+Enter-VsDevShell -VsInstallPath $vsPath -SkipAutomaticLocation -DevCmdArguments '-arch=x64'
+$env:VCPKG_ROOT = (Resolve-Path .\upstream\canary\.tools\vcpkg).Path
+$env:VCPKG_DOWNLOADS = Join-Path $env:USERPROFILE 'Documents\Codex\vcpkg-downloads'
+$env:VCPKG_FORCE_SYSTEM_BINARIES = '1'
+# Make sure 7-Zip is installed and its folder is on PATH.
+$clientBuild = Join-Path $env:USERPROFILE 'Documents\Codex\build\otsclient'
+cmake --preset windows-release -S .\upstream\otclient -B $clientBuild
+if ($LASTEXITCODE -eq 0) { cmake --build $clientBuild --parallel }
 ```
 
-If `C:\tools\vcpkg` already exists, use another empty folder rather than overwriting it. Keep this PowerShell window open so `VCPKG_ROOT` remains set. From the OTClient submodule:
-
-```powershell
-Set-Location upstream\otclient
-cmake --preset windows-release
-cmake --build --preset windows-release
-```
-
-The upstream preset uses Ninja and vcpkg manifest mode. The upstream Windows CI workflow uses the same release preset. A debug preset is also defined. Refer to the pinned OTClient README/wiki for any additional asset setup required to launch the client.
+The upstream Windows CI workflow uses the same release preset. A debug preset is also defined. Refer to the pinned OTClient README/wiki for any additional asset setup required to launch the client.
 
 ## 4. Run locally
 
@@ -98,7 +105,7 @@ The upstream Canary repository provides a Docker quickstart that includes MariaD
 
 ## What remains unverified
 
-- Neither CMake configure nor compilation ran here because the required tools are absent.
+- A clean Debug build and the upstream test suites were not run.
 - No database service was found in the environment.
 - No local server/client launch or 15.25 connection test was run.
 - A successful 15.25 build would not establish 15.40 compatibility.
