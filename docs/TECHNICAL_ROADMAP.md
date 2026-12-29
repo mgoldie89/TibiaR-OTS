@@ -34,18 +34,25 @@ This roadmap keeps the project in small stages and delays gameplay implementatio
 
 **Exit check:** server/database/world setup is repeatable. Full client/server play remains blocked until client data with appropriate usage rights is available.
 
-## Stage 4 — Evidence-backed 15.40 gap study
+## Stage 4 — Evidence-backed 15.40 gap study (assessment drafted; review required)
 
-1. Find lawful, public or explicitly authorized 15.40 documentation/test evidence.
-2. Expand the compatibility matrix with evidence, affected files and confidence.
-3. Separate transport/login differences, game messages, client features, game mechanics and content/data.
-4. Identify which changes are actually needed before touching code.
+1. **Done:** inspect the pinned Canary and OTClient version/protocol source and record what each does and does not claim.
+2. **Done:** create [`TIBIA_1540_COMPATIBILITY.md`](TIBIA_1540_COMPATIBILITY.md), separating source-confirmed facts, likely impact and unknowns.
+3. **Done:** record that pinned OTClient stops at 1525 and pinned Canary’s current version is 1525; do not treat the current-version profile architecture as proof of 1540 compatibility.
+4. **Done:** check public official 15.40 release notes for content/UI changes; they do not provide wire protocol details.
+5. **Pending review:** identify permitted primary documentation or explicitly authorized evidence for the exact `15.40.caad4a` build, including login, transport, game messages and asset/data formats. Do not use real Tibia accounts or copy/unpack official assets.
+6. **Pending:** evaluate any proposed alternative foundation only after reviewing source, license, build reproducibility, test evidence and actual 15.40 support.
 
-**Exit check:** every planned 15.40 change is tied to evidence; unsupported details remain marked unknown.
+**Exit check:** the gap matrix is evidence-backed and reviewed, each unknown has a lawful investigation path, and no protocol change is proposed without a verified contract.
 
-## Stage 5 — Isolated compatibility prototypes
+## Stage 5 — Lawful 15.25 runtime baseline and compatibility prototype
 
-Only after Stage 4 review, make one small change at a time on a dedicated branch. Add focused tests and preserve the 15.25 baseline where practical. Do not change pinned upstream commits as a shortcut; any required upstream modification must be narrowly scoped, documented and reviewed.
+1. If suitable data with established usage rights is available, complete the local 15.25 login, character-entry and movement baseline with generated accounts.
+2. After the Stage 4 review and evidence gate, make a separate development branch for small, evidence-backed 15.40 compatibility slices.
+3. Keep tests and fixtures limited to material that can lawfully be retained. Preserve the 15.25 behavior where practical and record the exact client build tested.
+4. Keep upstream submodule pins unchanged unless separately authorized. Any required upstream modification must be narrow, documented and reviewed.
+
+**Exit check:** no version bump or protocol behavior is considered complete until the exact behavior is tested end to end with permitted inputs.
 
 ## Stage 6 — Original game content and mechanics
 
@@ -57,5 +64,5 @@ Ronin, USDC, marketplace settlement and NFTs are explicitly out of scope for ini
 
 ## Recommended next stage
 
-Continue Stage 3 only after lawful client data matching a version supported by both pinned projects is available. The installed official client is 15.40, which is outside pinned OTClient's listed profiles; do not set the client to 1540 without a separate evidence-backed compatibility task. Once permitted compatible data is available, verify login, character entry and movement against the local server. Server/database/world tests passed; client login and 15.40 compatibility remain unverified.
+Review [`TIBIA_1540_COMPATIBILITY.md`](TIBIA_1540_COMPATIBILITY.md) before implementation. Keep the current Canary and OTClient foundations for the evidence/prototype stage; do not claim 15.40 support or switch foundations based on an unverified alternative. First close the legal evidence gap and, if permitted matching data is available, verify the 15.25 local client/server baseline. Then prototype only proven 15.40 differences on an isolated branch. Server/database/world tests passed in Stage 3; login and 15.40 compatibility remain unverified.
 
