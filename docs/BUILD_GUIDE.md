@@ -2,10 +2,13 @@
 
 ## Current verification result
 
-**Build result: not verified in this workspace.** I checked the Windows environment and it does not have CMake, Ninja, MSVC’s `cl.exe`, `mise`, or `vcpkg` available on PATH. Running the Canary configure command stopped immediately because `cmake` was not recognized. This is an environment/tooling blocker, not a compiler error from either project.
+**Neither project completed compilation.** Visual Studio Community 2026 is installed. In the default Codex shell its tools were not on `PATH`; after activating Visual Studio’s x64 Developer shell, the available tools were MSVC 19.52 (v145), CMake 4.3.1 and Ninja 1.13.2. `mise` is still unavailable, but it is not required to expose the Visual Studio compiler.
 
-The submodule fetch itself passed: both working copies are present and at their pinned commits. No upstream files were edited.
+The pinned vcpkg Git repository was fetched at the baseline recorded by both projects. Canary’s bootstrap script could not download its vcpkg executable: Windows reported that no client-certificate credentials were available. I used Visual Studio’s bundled vcpkg executable as a local build-only fallback. CMake configuration then reached dependency installation for both projects, but vcpkg could not download the Abseil source archive: its HTTPS request failed with an SSL connection error. Configuration stopped before either project’s source was compiled. This is a dependency-download/environment blocker, not evidence of a C++ source-code failure.
 
+A long Windows path also caused an earlier vcpkg checkout failure; using a temporary short drive mapping got past that issue. No tracked upstream files were changed. Build outputs and the local vcpkg tool are ignored by the upstream checkout.
+
+The submodule fetch itself passed: both working copies are present and at their pinned commits.
 Pinned build references: [Canary Windows preset](https://github.com/opentibiabr/canary/blob/d99693e981e623be80d7c09e14316f11aec02e33/CMakePresets.json), [Canary tool pins](https://github.com/opentibiabr/canary/blob/d99693e981e623be80d7c09e14316f11aec02e33/.mise.toml), [OTClient Windows preset](https://github.com/opentibiabr/otclient/blob/bce8cd213cf2e309137f3be5d4431a562626971c/CMakePresets.json), and [OTClient Windows CI](https://github.com/opentibiabr/otclient/blob/bce8cd213cf2e309137f3be5d4431a562626971c/.github/workflows/reusable-build-windows.yml).
 
 ## What is required
@@ -40,7 +43,16 @@ The second command should show the pins recorded in `.gitmodules`’s gitlink en
 
 ## 2. Build Canary
 
-Install Visual Studio 2026 with the Desktop development with C++ workload and v145, then open an x64 Developer PowerShell. Install `mise` following its official Windows instructions. From the Canary submodule:
+Install Visual Studio 2026 with the Desktop development with C++ workload and v145. To expose its compiler tools in a PowerShell session, run:
+
+```powershell
+$vsPath = & 'C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe' -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+Import-Module "$vsPath\Common7\Tools\Microsoft.VisualStudio.DevShell.dll"
+Enter-VsDevShell -VsInstallPath $vsPath -SkipAutomaticLocation -DevCmdArguments '-arch=x64'
+Get-Command cl, cmake, ninja
+```
+
+Canary’s `mise` setup pins CMake 4.3.4 and Ninja 1.13.2. The Visual Studio installation available during this check supplied CMake 4.3.1 and Ninja 1.13.2; this satisfies the preset’s declared CMake minimum, but the pinned `mise` version could not be verified here. From the Canary submodule:
 
 ```powershell
 Set-Location upstream\canary

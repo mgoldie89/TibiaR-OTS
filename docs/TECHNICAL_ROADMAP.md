@@ -19,11 +19,11 @@ This roadmap keeps the project in small stages and delays gameplay implementatio
 - **Done:** identify 15.25 documented baseline and 15.40 unknowns.
 - **Done:** document architecture and likely impact areas without inventing protocol details.
 - **Done:** inspect Windows build definitions and check available tools.
-- **Blocked:** compile server/client and run a local connection because the current environment has no CMake, Ninja, MSVC, mise or vcpkg.
+- **Blocked:** both CMake configure attempts reached vcpkg dependency installation but stopped because the vcpkg downloader could not fetch Abseil over HTTPS (SSL connection error). Visual Studio v145, CMake and Ninja are available after activating the Developer shell. Neither project source was compiled.
 
 ## Stage 3 — Reproducible Windows 15.25 baseline
 
-1. Provide a Windows environment with Visual Studio 2026 C++/v145, CMake, Ninja and the pinned vcpkg toolchain.
+1. Make vcpkg HTTPS downloads work in the build shell, then use Visual Studio 2026 C++/v145, CMake, Ninja and the pinned vcpkg toolchain.
 2. Build Canary and OTClient without changing their source.
 3. Set up a local database and only legally usable client data.
 4. Launch a local server and client and verify login, character entry and basic movement.
@@ -54,5 +54,5 @@ Ronin, USDC, marketplace settlement and NFTs are explicitly out of scope for ini
 
 ## Recommended next stage
 
-Complete Stage 3 in a Windows environment with the required Visual Studio/v145 toolset. The immediate blocker is build tooling, not a known source-code failure. Once the 15.25 baseline builds and connects, return to the 15.40 evidence study.
+Complete Stage 3 in a Windows environment with the required Visual Studio/v145 toolset. The immediate blocker is vcpkg dependency download access from this shell, not a known source-code failure. Once the 15.25 baseline builds and connects, return to the 15.40 evidence study.
 
