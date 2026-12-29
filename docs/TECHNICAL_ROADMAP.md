@@ -48,15 +48,24 @@ This roadmap keeps the project in small stages and delays gameplay implementatio
 
 ## Stage 5 — Local asset research and lawful 15.25 runtime baseline
 
-1. **Done:** read-only inspection of installed 15.40 version/manifest/catalog metadata; no assets copied, unpacked or used by OTClient.
-2. **Pending user review:** decide whether a private read-only asset projection is permitted under the applicable terms. If yes, keep it in ignored `.local-development/` and preserve the original installation.
+1. **Done:** read-only inspection of installed 15.40 version/manifest/catalog metadata; no official assets copied or unpacked.
+2. **Done:** Stage 6 created a local junction projection under ignored `.local-development/`. The source installation remains unchanged; private use remains subject to applicable terms.
 3. If matching 15.25 data with established rights is available, complete local login, character entry and movement with generated development accounts.
-4. After evidence and review, make a separate branch for narrow 15.40 asset-loader or protocol prototypes. Keep asset testing separate from networking.
-5. Preserve 15.25 behavior where practical, retain only lawful test fixtures, record exact client builds, and keep both upstream pins unchanged.
+4. Preserve 15.25 behavior where practical, retain only lawful test fixtures, record exact client builds, and keep both upstream pins unchanged.
 
 **Exit check:** no version bump or protocol behavior is considered complete until the exact behavior is tested end to end with permitted inputs.
 
-## Stage 6 — Original game content and mechanics
+## Stage 6 — 15.40 local asset loading (in progress)
+
+1. **Done:** inspect pinned OTClient catalog, appearance, static-data, sprite and version-gate code.
+2. **Done:** create and verify a filesystem-only Windows junction to the installed package assets under the ignored local runtime directory.
+3. **Blocked:** launch OTClient from that isolated runtime; Windows reported a null-address application error before OTClient wrote a log.
+4. **Not tested:** OTClient C++ catalog parsing, appearance/static-data protobuf parsing, sprite metadata registration, sprite decompression and object rendering.
+5. **Next:** diagnose the isolated-runtime launch issue, then test those loader steps one at a time without changing version tables, networking or upstream pins.
+
+**Exit check:** each loader stage is observed passing in OTClient logs, including one decoded sprite and a small representative set of game objects; failure logs are retained locally and no proprietary payload is added to Git.
+
+## Stage 7 — Original game content and mechanics
 
 Develop project-owned mechanics, maps and content from clear specifications. Keep the server authoritative. Do not copy CipSoft code or proprietary assets.
 
