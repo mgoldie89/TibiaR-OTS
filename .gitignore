@@ -1,0 +1,5 @@
+# Local-only development configuration and read-only asset projections.
+# Keep these outside commits; official client assets must never be tracked.
+/.local-development/
+*.local.ini
+*.local.lua
