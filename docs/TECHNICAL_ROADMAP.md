@@ -55,17 +55,29 @@ This roadmap keeps the project in small stages and delays gameplay implementatio
 
 **Exit check:** no version bump or protocol behavior is considered complete until the exact behavior is tested end to end with permitted inputs.
 
-## Stage 6 — 15.40 local asset loading (in progress)
+## Stage 6 — 15.40 local asset loading (partial result; continue in Stage 7)
 
 1. **Done:** inspect pinned OTClient catalog, appearance, static-data, sprite and version-gate code.
 2. **Done:** create and verify a filesystem-only Windows junction to the installed package assets under the ignored local runtime directory.
-3. **Blocked:** launch OTClient from that isolated runtime; Windows reported a null-address application error before OTClient wrote a log.
-4. **Not tested:** OTClient C++ catalog parsing, appearance/static-data protobuf parsing, sprite metadata registration, sprite decompression and object rendering.
-5. **Next:** diagnose the isolated-runtime launch issue, then test those loader steps one at a time without changing version tables, networking or upstream pins.
+3. **Unresolved:** launch OTClient from that isolated runtime; Windows reported a null-address application error before OTClient wrote a log. Normal desktop launch works.
+4. Stage 7 tested the existing loader through OTClient’s Lua terminal after adding the local projection as a temporary in-memory search path.
+5. **Passed:** catalog and appearances parsing; the item appearance list reported 56,244 slots. Proficiency file lookup returned true.
+6. **Failed:** the static-data protobuf parser reported `Couldn't parse staticdata lib.` The exact cause is not known.
+7. **Not verified:** sprite file decompression and a definite visible sprite render.
 
-**Exit check:** each loader stage is observed passing in OTClient logs, including one decoded sprite and a small representative set of game objects; failure logs are retained locally and no proprietary payload is added to Git.
+**Exit check:** identify why static-data parsing fails and verify a non-exporting sprite decode/render path. Keep these checks separate from protocol work. Failure output remains local and no proprietary payload is added to Git.
 
-## Stage 7 — Original game content and mechanics
+## Stage 7 — Resolve 15.40 asset gaps (active)
+
+1. **Done:** run the existing catalog and appearance loaders against the local 15.40 projection without changing the supported-version list or network code.
+2. **Done:** verify that proficiency metadata can be found.
+3. **Blocked:** static-data protobuf parsing fails; compare the pinned schemas and documented format evidence before proposing any source change.
+4. **Not verified:** sprite sheet decoding and rendering. The current Lua interface does not expose a read-only sprite decode probe, and exporting a sprite to a file is not an acceptable test.
+5. **Next:** investigate static-data format evidence and design a non-exporting sprite test. Keep the 15.25 prompt-downloaded pack separate from 15.40 and do not distribute either data set without permission.
+
+**Exit check:** static data parses, one sprite is decoded and visibly rendered without exporting it, and the result is repeatable with no protocol/version workaround.
+
+## Stage 8 — Original game content and mechanics
 
 Develop project-owned mechanics, maps and content from clear specifications. Keep the server authoritative. Do not copy CipSoft code or proprietary assets.
 
@@ -75,5 +87,5 @@ Ronin, USDC, marketplace settlement and NFTs are explicitly out of scope for ini
 
 ## Recommended next stage
 
-Review [`TIBIA_1540_COMPATIBILITY.md`](TIBIA_1540_COMPATIBILITY.md) and [`STAGE_5_RESEARCH_RESULTS.md`](STAGE_5_RESEARCH_RESULTS.md) before implementation. The installed 15.40 asset catalog looks structurally promising for an isolated asset-loading test, but no payload was decoded, no assets were linked into OTClient, and version 1540 remains blocked by source checks. Continue with the current foundations. If private asset use is permitted, test read-only asset loading in the ignored local staging area; separately establish the 15.25 baseline and obtain a verified 15.40 protocol contract before any network change. Server/database/world tests passed in Stage 3; login and 15.40 compatibility remain unverified.
+Review [`TIBIA_1540_COMPATIBILITY.md`](TIBIA_1540_COMPATIBILITY.md) and [`STAGE_7_ASSET_TEST_RESULTS.md`](STAGE_7_ASSET_TEST_RESULTS.md). Continue with the current foundations. First investigate the static-data parse failure and obtain a safe sprite decode/render test. Keep the client’s 1525 version gate unchanged; separately establish an authorized 15.25 end-to-end baseline and a verified 15.40 protocol contract before any network change. Server/database/world tests passed in Stage 3; login and 15.40 network compatibility remain unverified.
 
