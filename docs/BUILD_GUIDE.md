@@ -59,7 +59,16 @@ Use Canary’s `config.lua.dist` as the starting configuration. Set up a local d
 
 ## 3. Build OTClient
 
-Install the same Visual Studio C++ workload/toolset. Install Git and CMake/Ninja, then check out Microsoft vcpkg at the baseline recorded in OTClient’s `vcpkg.json` and bootstrap it. In the same x64 Developer PowerShell, set `VCPKG_ROOT` to that vcpkg folder. From the OTClient submodule:
+Install the same Visual Studio C++ workload/toolset. In an x64 Developer PowerShell, install Microsoft vcpkg at the exact baseline pinned by the project manifest and set its environment variable:
+
+```powershell
+git clone https://github.com/microsoft/vcpkg.git C:\tools\vcpkg
+git -C C:\tools\vcpkg checkout 9eec002df1cd109f8f104cd966a763daf9751489
+& C:\tools\vcpkg\bootstrap-vcpkg.bat
+$env:VCPKG_ROOT = 'C:\tools\vcpkg'
+```
+
+If `C:\tools\vcpkg` already exists, use another empty folder rather than overwriting it. Keep this PowerShell window open so `VCPKG_ROOT` remains set. From the OTClient submodule:
 
 ```powershell
 Set-Location upstream\otclient
