@@ -34,7 +34,7 @@ This roadmap keeps the project in small stages and delays gameplay implementatio
 
 **Exit check:** server/database/world setup is repeatable. Full client/server play remains blocked until client data with appropriate usage rights is available.
 
-## Stage 4 — Evidence-backed 15.40 gap study (assessment drafted; review required)
+## Stage 4 — Evidence-backed 15.40 gap study (assessment updated; review required)
 
 1. **Done:** inspect the pinned Canary and OTClient version/protocol source and record what each does and does not claim.
 2. **Done:** create [`TIBIA_1540_COMPATIBILITY.md`](TIBIA_1540_COMPATIBILITY.md), separating source-confirmed facts, likely impact and unknowns.
@@ -42,15 +42,17 @@ This roadmap keeps the project in small stages and delays gameplay implementatio
 4. **Done:** check public official 15.40 release notes for content/UI changes; they do not provide wire protocol details.
 5. **Pending review:** identify permitted primary documentation or explicitly authorized evidence for the exact `15.40.caad4a` build, including login, transport, game messages and asset/data formats. Do not use real Tibia accounts or copy/unpack official assets.
 6. **Pending:** evaluate any proposed alternative foundation only after reviewing source, license, build reproducibility, test evidence and actual 15.40 support.
+7. **Done:** read the installed 15.40 package version and modern asset catalog metadata without decoding/copying asset payloads. The catalog shape looks promising but has not been tested in OTClient.
 
 **Exit check:** the gap matrix is evidence-backed and reviewed, each unknown has a lawful investigation path, and no protocol change is proposed without a verified contract.
 
-## Stage 5 — Lawful 15.25 runtime baseline and compatibility prototype
+## Stage 5 — Local asset research and lawful 15.25 runtime baseline
 
-1. If suitable data with established usage rights is available, complete the local 15.25 login, character-entry and movement baseline with generated accounts.
-2. After the Stage 4 review and evidence gate, make a separate development branch for small, evidence-backed 15.40 compatibility slices.
-3. Keep tests and fixtures limited to material that can lawfully be retained. Preserve the 15.25 behavior where practical and record the exact client build tested.
-4. Keep upstream submodule pins unchanged unless separately authorized. Any required upstream modification must be narrow, documented and reviewed.
+1. **Done:** read-only inspection of installed 15.40 version/manifest/catalog metadata; no assets copied, unpacked or used by OTClient.
+2. **Pending user review:** decide whether a private read-only asset projection is permitted under the applicable terms. If yes, keep it in ignored `.local-development/` and preserve the original installation.
+3. If matching 15.25 data with established rights is available, complete local login, character entry and movement with generated development accounts.
+4. After evidence and review, make a separate branch for narrow 15.40 asset-loader or protocol prototypes. Keep asset testing separate from networking.
+5. Preserve 15.25 behavior where practical, retain only lawful test fixtures, record exact client builds, and keep both upstream pins unchanged.
 
 **Exit check:** no version bump or protocol behavior is considered complete until the exact behavior is tested end to end with permitted inputs.
 
@@ -64,6 +66,6 @@ Ronin, USDC, marketplace settlement and NFTs are explicitly out of scope for ini
 
 ## Recommended next stage
 
-Review [`TIBIA_1540_COMPATIBILITY.md`](TIBIA_1540_COMPATIBILITY.md) before implementation. Keep the current Canary and OTClient foundations for the evidence/prototype stage; do not claim 15.40 support or switch foundations based on an unverified alternative. First close the legal evidence gap and, if permitted matching data is available, verify the 15.25 local client/server baseline. Then prototype only proven 15.40 differences on an isolated branch. Server/database/world tests passed in Stage 3; login and 15.40 compatibility remain unverified.
+Review [`TIBIA_1540_COMPATIBILITY.md`](TIBIA_1540_COMPATIBILITY.md) and [`STAGE_5_RESEARCH_RESULTS.md`](STAGE_5_RESEARCH_RESULTS.md) before implementation. The installed 15.40 asset catalog looks structurally promising for an isolated asset-loading test, but no payload was decoded, no assets were linked into OTClient, and version 1540 remains blocked by source checks. Continue with the current foundations. If private asset use is permitted, test read-only asset loading in the ignored local staging area; separately establish the 15.25 baseline and obtain a verified 15.40 protocol contract before any network change. Server/database/world tests passed in Stage 3; login and 15.40 compatibility remain unverified.
 
 
