@@ -10,7 +10,7 @@ This guide describes the current local development setup for the pinned Canary a
 - Canary uses a separate database named `tibiarots_dev` and the dedicated MariaDB account `tibiarots_dev` at `127.0.0.1:3307`.
 - Canary binds its login/status and game listeners to `127.0.0.1`. The verified ports are `7171`, `7172`, `7173`, and `7174`.
 - Canary downloaded the map from its configured official OpenTibiaBR release and loaded the world and scripts.
-- OTClient starts to its login screen. Login and character entry are blocked because the checkout does not contain the required client data. No account or password was sent to Canary by OTClient during this check.
+- OTClient starts to its login screen. The installed official Tibia client is 15.40, while pinned OTClient only lists versions through 15.25; its data cannot be treated as the missing 15.25 data. Permission to reuse official Tibia data in OTClient is also not established. Nothing was copied from the installation.
 
 ## Folders and files
 
@@ -146,9 +146,28 @@ The pinned client can be opened with:
 .\upstream\otclient\otclient.exe
 ```
 
-Its source contains client-version profiles up through `1525` (15.25). The login flow checks for the matching `things/1525` data before it sends the login request. This checkout does not include those files. OTClient's optional automatic asset source in `init.lua` points to a public GitHub project whose licensing is not established in the checkout, so this setup does not download or use it.
+Pinned OTClient's `modules/gamelib/game.lua` lists client version `1525` (15.25) as its newest supported profile. The C++ `Game::setClientVersion` check rejects values above the configured last-supported version, which the Lua list sets to `1525`; entering `1540` in a setting alone would not enable it. Its source uses two data layouts:
 
-Once you have client data that you are allowed to use, the supported login form should be configured for host `127.0.0.1`, login port `7171`, and client version `1525`. The server's current source logs that it allows 15.25. This is a 15.25 baseline only; it is not proof of 15.40 compatibility. Do not use a real Tibia account.
+- For older versions below `1281`, `modules/client_assets/client_assets.lua` checks for `data/things/<version>/Tibia.dat` and `Tibia.spr`.
+- For versions `1281` and later, the normal path expects `data/things/<version>/catalog-content.json`, `assets.json.sha256`, and the catalog-referenced files. The catalog must include usable appearances and static data. `modules/game_things/things.lua` loads those data. Sound files under `data/sounds/<version>/` are optional for login.
+
+For the pinned 15.25 profile, the expected directory is `upstream/otclient/data/things/1525/`. OTClient's client-assets module checks that the catalog is valid and that files referenced by its required data entries exist. The login code checks loaded game things before sending credentials. The submodule's `data/things/README.md` documents the legacy `spr/dat` and modern catalog layouts.
+
+The client asset helper is enabled by default in `upstream/otclient/init.lua` and names the community repository `dudantas/tibia-client` as an asset source. Its permission status is not established here. Clicking Login with assets missing may invoke that downloader before any login request, so do not use that source or click Login until its licensing is checked. This runtime test did not click Login or download assets.
+
+### Read-only inspection of the installed Tibia client
+
+The installed copy was inspected without launching or changing it. The launcher is under `%LOCALAPPDATA%\Tibia`; its top-level `Tibia.exe` is 1,545,168 bytes and has no Windows file-version resource, so that file alone does not identify the game version. The actual package metadata at `%LOCALAPPDATA%\Tibia\packages\Tibia\package.json` reports `15.40.caad4a`.
+
+The installed data is in `%LOCALAPPDATA%\Tibia\packages\Tibia\assets`. The package has a 64-byte `assets.json.sha256` one directory above `assets\catalog-content.json` (1,063,442 bytes). The catalog is a 5,193-entry JSON array. Its appearances, static-data and proficiency entries each point to a file that exists in the official package. Hashed files include `appearances-…dat`, `staticdata-…dat`, and `proficiencies-…json`. No `Tibia.dat` or `Tibia.spr` file was found in the installed Tibia package. The modern catalog structure resembles the type of layout OTClient uses for client versions above 12.80, but the installed package is version 15.40, not the 15.25 data profile supported by this pinned OTClient. In addition, OTClient expects the catalog and manifest together under `data/things/<version>/`; the official package stores them at different levels. Similar file formats do not make the version or protocol compatible.
+
+### Permission and next step
+
+The [Tibia Service Agreement](https://www.tibia.com/support/agreement.php) describes access to the Tibia service and acceptance of its terms when downloading the client. I could not verify from the publicly available agreement that the client assets may be reused with a separate OTClient build. Therefore this project does not copy, point OTClient at, unpack, or otherwise reuse the installed assets. This is a permission question, not a claim that the files are technically unreadable.
+
+To continue, either obtain written permission or a clear license that allows this use, or provide assets with a license that permits local OTClient testing. Keep any permitted data in a separate local development copy outside the Git repository. If the only available data is this 15.40 package, OTClient first needs independently verified 15.40 support; changing its version setting alone would not establish that support. Do not download unofficial asset packs or use real Tibia credentials.
+
+Once legally usable client data matching a version actually supported by both projects is available, configure the login form for host `127.0.0.1`, login port `7171`, and that verified version. The current server log reports 15.25. This is not evidence of 15.40 compatibility.
 
 ## Safe reset and backups
 

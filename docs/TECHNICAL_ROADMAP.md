@@ -28,7 +28,7 @@ This roadmap keeps the project in small stages and delays gameplay implementatio
 2. **Done:** set up a separate MariaDB 11.4.14 development database and dedicated account. Canary applied its migrations.
 3. **Done:** start Canary with the upstream data pack and map; verify the world loads and the server remains online.
 4. **Done:** bind Canary listeners to `127.0.0.1` and verify local TCP access.
-5. **Blocked:** OTClient launches, but 15.25 client data is absent and its login code stops before sending a login request.
+5. **Blocked:** the installed Tibia package is 15.40 (`15.40.caad4a`), but pinned OTClient lists support only through 15.25. Its data is not a substitute for 15.25 data. Permission to reuse the official assets in OTClient has not been established, and none were copied.
 6. **Not verified:** login, character entry and movement. Do these only after lawful matching client data is available.
 7. **Done:** document commands, logs, results and limitations in the Stage 3 guides.
 
@@ -57,5 +57,5 @@ Ronin, USDC, marketplace settlement and NFTs are explicitly out of scope for ini
 
 ## Recommended next stage
 
-Continue Stage 3 by establishing lawful access to client data compatible with the pinned 15.25 baseline. Then verify login, character entry and movement against the already-running local server. The server/database/world tests passed; an OTClient network login and any 15.40 compatibility remain unverified.
+Continue Stage 3 only after lawful client data matching a version supported by both pinned projects is available. The installed official client is 15.40, which is outside pinned OTClient's listed profiles; do not set the client to 1540 without a separate evidence-backed compatibility task. Once permitted compatible data is available, verify login, character entry and movement against the local server. Server/database/world tests passed; client login and 15.40 compatibility remain unverified.
 
