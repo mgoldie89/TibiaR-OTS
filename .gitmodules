@@ -1,0 +1,6 @@
+[submodule "upstream/canary"]
+	path = upstream/canary
+	url = https://github.com/opentibiabr/canary.git
+[submodule "upstream/otclient"]
+	path = upstream/otclient
+	url = https://github.com/opentibiabr/otclient.git
